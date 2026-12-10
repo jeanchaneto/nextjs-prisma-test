@@ -1,0 +1,25 @@
+# Base MariaDB locale du projet.
+# Démarrer :  docker compose up -d
+# Arrêter :   docker compose down        (les données restent dans le volume)
+# Tout effacer : docker compose down -v  (supprime aussi le volume)
+services:
+  db:
+    image: mariadb:12.3.3
+    container_name: todo-poc-db
+    restart: unless-stopped
+    ports:
+      # port hôte 3308 -> port 3306 du conteneur
+      - "3308:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: todo_poc
+    volumes:
+      - todo_poc_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  todo_poc_data:

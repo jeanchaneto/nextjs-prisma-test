@@ -1,0 +1,48 @@
+[
+  {
+    "id": "table.Todo",
+    "label": "Create table Todo",
+    "summary": "Creates table Todo with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mariadb",
+      "details": {
+        "objectType": "table",
+        "name": "Todo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Todo\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "Todo"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Todo\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Todo\"",
+        "sql": "CREATE TABLE `Todo` (\n  `createdAt` datetime(3) NOT NULL DEFAULT (CURRENT_TIMESTAMP(3)),\n  `done` tinyint(1) NOT NULL DEFAULT 0,\n  `id` int NOT NULL AUTO_INCREMENT,\n  `title` varchar(191) NOT NULL,\n  PRIMARY KEY (`id`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Todo\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "Todo"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Todo\""
+        }
+      }
+    ]
+  }
+]

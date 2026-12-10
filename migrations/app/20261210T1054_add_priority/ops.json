@@ -1,0 +1,61 @@
+[
+  {
+    "id": "column.Todo.priority",
+    "label": "Add column priority on Todo",
+    "summary": "Adds column priority to Todo",
+    "operationClass": "additive",
+    "target": {
+      "id": "mariadb",
+      "details": {
+        "objectType": "column",
+        "name": "priority",
+        "table": "Todo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Todo\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "Todo"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Todo\""
+        }
+      },
+      {
+        "description": "ensure column \"priority\" is missing on \"Todo\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) = 0 AS result",
+        "params": [
+          "Todo",
+          "priority"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"priority\" on \"Todo\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"priority\" to \"Todo\"",
+        "sql": "ALTER TABLE `Todo` ADD COLUMN `priority` enum('LOW','MEDIUM','HIGH') NOT NULL DEFAULT 'MEDIUM'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"priority\" exists on \"Todo\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) > 0 AS result",
+        "params": [
+          "Todo",
+          "priority"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"priority\" on \"Todo\""
+        }
+      }
+    ]
+  }
+]

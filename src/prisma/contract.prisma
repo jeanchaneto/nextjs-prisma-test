@@ -1,0 +1,18 @@
+// use prisma-8
+// Contrat Prisma 8 : source de vérité du schéma de la base.
+// Après toute modification : npm run db:emit, puis npm run db:plan -- --name <nom>.
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model Todo {
+  id        Int      @id @default(autoincrement())
+  title     String
+  done      Boolean  @default(false)
+  // Ajouté par la migration add_priority (voir README, « Faire évoluer le schéma »).
+  priority  Priority @default(MEDIUM)
+  createdAt DateTime @default(now())
+}

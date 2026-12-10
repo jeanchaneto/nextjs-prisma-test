@@ -1,0 +1,11 @@
+# Le .env local ne doit jamais entrer dans l'image : Next.js copierait ses
+# valeurs dans .next/standalone. En déploiement, DATABASE_URL vient de la plateforme.
+.env
+.env.*
+node_modules
+.next
+.git
+.DS_Store
+*.md
+docker-compose.yml
+Dockerfile
